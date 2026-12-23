@@ -47,9 +47,9 @@ npm install
 ### Passo 2: Rodar a API Fake (json-server)
 Você precisará iniciar o servidor mock baseado no arquivo `db.json`. No terminal, rode o seguinte comando:
 ```bash
-npx json-server --watch db.json
+npm run api
 ```
-_Por padrão, o json-server roda na porta 3000._
+_A API fica disponível em `http://localhost:3000`. Crie um arquivo `.env` na raiz com `VITE_API_URL=http://localhost:3000`._
 
 ### Passo 3: Rodar o Front-end
 Abra uma nova aba/janela no terminal e inicie a aplicação Vite:
@@ -58,6 +58,13 @@ npm run dev
 ```
 
 Abra em seu navegador o link fornecido pelo Vite (Geralmente `http://localhost:5173`) e teste a aplicação!
+
+### Testes e qualidade
+```bash
+npm test
+npm run lint
+npm run build
+```
 
 ---
 

@@ -26,6 +26,9 @@ jobs:
       - name: Executar lint
         run: npm run lint
 
+      - name: Executar testes
+        run: npm test
+
       - name: Executar build
         run: npm run build
         env:
