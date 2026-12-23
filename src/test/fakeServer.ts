@@ -27,7 +27,7 @@ export function setupFakeServer() {
         const token = header('Authorization')?.replace('Bearer ', '') ?? null;
         const body = config.data ? JSON.parse(config.data) : undefined;
         const reply = await server(`${config.method} ${config.url}`, token, body, header('Idempotency-Key'));
-        const response = { statusText: '', headers: {}, data: undefined, ...reply, config };
+        const response = { statusText: '', headers: { 'content-type': 'application/json' }, data: undefined, ...reply, config };
 
         if (reply.status >= 400) {
             throw new AxiosError('Erro', undefined, config, undefined, response);
