@@ -33,7 +33,8 @@ export function Header(){
 
                     {user && (
                         <>
-                            <span className="truncate max-w-24 sm:max-w-60">Olá, {user.name}</span>
+                            <span className="hidden sm:inline truncate max-w-60">Olá, {user.name}</span>
+                            <Link to="/orders">Pedidos</Link>
                             <button
                                 type="button"
                                 onClick={handleLogout}

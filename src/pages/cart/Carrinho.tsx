@@ -1,13 +1,47 @@
-import { Link } from "react-router-dom"
+import { useState } from "react"
+import { Link, useNavigate } from "react-router-dom"
 
 import { useCart } from "../../contexts/useCart"
-import { getSubtotal } from "../../utils/cart"
+import { useSession } from "../../hooks/useSession"
+import { placeOrder } from "../../services/orders"
+import { MAX_AMOUNT, getSubtotal } from "../../utils/cart"
 import { formatCurrency } from "../../utils/formatCurrency"
+import { getOrderError } from "../../utils/problem"
+import { redirectTo } from "../../utils/redirect"
 
-const amountButton = "bg-slate-500 w-8 h-8 rounded text-white font-medium flex items-center justify-center cursor-pointer"
+const amountButton = "bg-slate-500 w-8 h-8 rounded text-white font-medium flex items-center justify-center cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
 
 export function Carrinho(){
-    const { cart, total, addItemCart, removeItemCart } = useCart()
+    const { cart, total, addItemCart, removeItemCart, clearCart } = useCart()
+    const { status } = useSession()
+    const navigate = useNavigate()
+    const [submitting, setSubmitting] = useState(false)
+    const [error, setError] = useState<string>()
+
+    async function handleCheckout(){
+        if(status !== 'authenticated'){
+            navigate("/login", { state: { from: "/cart" } })
+            return
+        }
+
+        setError(undefined)
+        setSubmitting(true)
+        try {
+            const order = await placeOrder(cart)
+            const priceChanged = order.total !== total
+
+            // O pedido já reservou os itens. Se o cliente voltar do pagamento, cai na página do pedido.
+            clearCart()
+            await navigate(`/orders/${order.id}`, { state: { priceChanged } })
+
+            // Com o preço diferente do que estava na tela, o cliente confere antes de pagar.
+            if(order.checkoutUrl && !priceChanged) redirectTo(order.checkoutUrl)
+        } catch (failure) {
+            setError(getOrderError(failure, cart))
+        } finally {
+            setSubmitting(false)
+        }
+    }
 
     if(cart.length === 0){
         return (
@@ -41,6 +75,7 @@ export function Carrinho(){
                                     type="button"
                                     aria-label={`Remover uma unidade de ${item.title}`}
                                     onClick={() => removeItemCart(item.id)}
+                                    disabled={submitting}
                                     className={amountButton}
                                 >
                                     -
@@ -50,6 +85,7 @@ export function Carrinho(){
                                     type="button"
                                     aria-label={`Adicionar uma unidade de ${item.title}`}
                                     onClick={() => addItemCart(item)}
+                                    disabled={submitting || item.amount >= MAX_AMOUNT}
                                     className={amountButton}
                                 >
                                     +
@@ -64,7 +100,24 @@ export function Carrinho(){
                 ))}
             </ul>
 
-            <p className="font-bold text-lg mt-4 text-right">Total: {formatCurrency(total)}</p>
+            <div className="flex flex-col items-end gap-3 mt-4">
+                <p className="font-bold text-lg">Total: {formatCurrency(total)}</p>
+
+                {error && (
+                    <p role="alert" className="w-full rounded bg-red-50 border border-red-300 text-red-800 px-3 py-2">
+                        {error}
+                    </p>
+                )}
+
+                <button
+                    type="button"
+                    onClick={handleCheckout}
+                    disabled={submitting || status === 'loading'}
+                    className="w-full sm:w-auto bg-slate-950 text-white font-medium rounded py-3 px-6 cursor-pointer disabled:opacity-60 disabled:cursor-wait"
+                >
+                    {submitting ? 'Criando pedido...' : status === 'anonymous' ? 'Entrar para finalizar' : 'Finalizar compra'}
+                </button>
+            </div>
         </div>
     )
 }

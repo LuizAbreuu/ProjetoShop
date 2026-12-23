@@ -1,10 +1,9 @@
 import { BsCartPlus } from 'react-icons/bs';
-import toast from 'react-hot-toast';
 import { useNavigate, useParams } from 'react-router-dom';
 
 import { ErrorMessage } from '../../components/feedback/ErrorMessage';
 import { Loading } from '../../components/feedback/Loading';
-import { useCart } from '../../contexts/useCart';
+import { useAddToCart } from '../../hooks/useAddToCart';
 import { useFetch } from '../../hooks/useFetch';
 import type { ProductProps } from '../../types/product';
 import { formatCurrency } from '../../utils/formatCurrency';
@@ -12,7 +11,7 @@ import { NotFound } from '../notFound/NotFound';
 
 export function Details() {
     const { id = '' } = useParams();
-    const { addItemCart } = useCart();
+    const addToCart = useAddToCart();
     const navigate = useNavigate();
     const { data: product, loading, notFound, retry } = useFetch<ProductProps>(
         `/products/${encodeURIComponent(id)}`
@@ -31,8 +30,7 @@ export function Details() {
     }
 
     function handleAddItem(product: ProductProps) {
-        addItemCart(product)
-        toast.success("Produto adicionado ao carrinho!")
+        addToCart(product);
         navigate("/cart");
     }
 

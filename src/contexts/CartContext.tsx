@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
 import type { CartItem } from '../types/product';
-import { getAmount, getTotal, loadCart, saveCart } from '../utils/cart';
+import { MAX_AMOUNT, getAmount, getTotal, loadCart, saveCart } from '../utils/cart';
 import { CartContext } from './useCart';
 import type { CartProduct } from './useCart';
 
@@ -20,7 +20,7 @@ export function CartProvider({ children }: CartProviderProps) {
         setCart(items => {
             if (items.some(item => item.id === id)) {
                 return items.map(item =>
-                    item.id === id ? { ...item, amount: item.amount + 1 } : item
+                    item.id === id ? { ...item, amount: Math.min(item.amount + 1, MAX_AMOUNT) } : item
                 );
             }
 
@@ -43,7 +43,8 @@ export function CartProvider({ children }: CartProviderProps) {
                 cartAmount: getAmount(cart),
                 total: getTotal(cart),
                 addItemCart,
-                removeItemCart
+                removeItemCart,
+                clearCart: () => setCart([])
             }}
         >
             {children}

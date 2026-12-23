@@ -2,6 +2,9 @@ import type { CartItem } from '../types/product';
 
 export const CART_STORAGE_KEY = '@luizshop:cart';
 
+// Limite da API por produto em cada pedido.
+export const MAX_AMOUNT = 10;
+
 // Soma em centavos para evitar erros de ponto flutuante (ex.: 0.1 + 0.2).
 function toCents(price: number) {
     return Math.round(price * 100);
@@ -38,7 +41,11 @@ function isCartItem(value: unknown): value is CartItem {
 export function loadCart(): CartItem[] {
     try {
         const stored: unknown = JSON.parse(localStorage.getItem(CART_STORAGE_KEY) ?? '[]');
-        return Array.isArray(stored) ? stored.filter(isCartItem) : [];
+        if (!Array.isArray(stored)) return [];
+
+        return stored
+            .filter(isCartItem)
+            .map(item => ({ ...item, amount: Math.min(item.amount, MAX_AMOUNT) }));
     } catch {
         return [];
     }
