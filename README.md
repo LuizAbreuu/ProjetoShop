@@ -74,6 +74,9 @@ docker run -p 8081:80 -e API_URL=http://host.docker.internal:8080 luizshop
 ```
 _No Linux, acrescente `--add-host=host.docker.internal:host-gateway`._
 
+### Publicação
+O passo a passo para publicar na Vercel, no Render e no Neon está em [docs/publicacao.md](docs/publicacao.md).
+
 ---
 
  <!-- ## 🔍 Análise de Boas Práticas e Pontos de Melhoria

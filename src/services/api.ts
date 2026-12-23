@@ -1,10 +1,13 @@
-import axios, { isAxiosError } from 'axios';
+import axios, { AxiosError, isAxiosError } from 'axios';
 import type { AuthResponse } from '../types/auth';
+import { isServerStarting, isWaitingPage, requestFinished, requestStarted, waitForServer } from './server';
 import { endSession, getAccessToken, hasSession, startSession, suspendSession } from './session';
 
 declare module 'axios' {
     interface AxiosRequestConfig {
         retried?: boolean;
+        // Já esperou o servidor iniciar, então não espera de novo.
+        awaited?: boolean;
     }
 }
 
@@ -17,6 +20,7 @@ function isAuthRoute(url = '') {
 }
 
 api.interceptors.request.use(config => {
+    requestStarted();
     const token = getAccessToken();
 
     if (token && !isAuthRoute(config.url)) {
@@ -26,6 +30,33 @@ api.interceptors.request.use(config => {
     }
 
     return config;
+});
+
+api.interceptors.response.use(
+    response => {
+        requestFinished();
+        if (isWaitingPage(response)) {
+            throw new AxiosError('A API não respondeu', undefined, response.config, response.request, response);
+        }
+        return response;
+    },
+    (error: unknown) => {
+        requestFinished();
+        throw error;
+    }
+);
+
+// Se o servidor ainda está iniciando, espera e repete o que é seguro repetir. O refresh entra porque,
+// sem isso, o usuário apareceria desconectado; se chegou à API, ela mesma recusa a repetição.
+api.interceptors.response.use(undefined, async (error: unknown) => {
+    const config = isAxiosError(error) && isServerStarting(error) ? error.config : undefined;
+
+    if (!config || config.awaited || (config.method !== 'get' && config.url !== '/auth/refresh')) {
+        throw error;
+    }
+
+    await waitForServer(() => api.get('/products?size=1', { awaited: true }));
+    return api({ ...config, awaited: true });
 });
 
 // Com o access token vencido, renova a sessão e repete a requisição uma única vez.
