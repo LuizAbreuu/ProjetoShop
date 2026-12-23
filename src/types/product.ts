@@ -4,8 +4,18 @@ export interface ProductProps {
     description: string;
     price: number;
     cover: string;
+    stock: number;
 }
 
-export interface CartItem extends ProductProps {
+// O estoque muda a todo momento, então não é guardado no carrinho.
+export interface CartItem extends Omit<ProductProps, 'stock'> {
     amount: number;
+}
+
+export interface Page<T> {
+    content: T[];
+    page: number;
+    size: number;
+    totalElements: number;
+    totalPages: number;
 }

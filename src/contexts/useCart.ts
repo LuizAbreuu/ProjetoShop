@@ -1,11 +1,13 @@
 import { createContext, useContext } from 'react';
-import type { CartItem, ProductProps } from '../types/product';
+import type { CartItem } from '../types/product';
+
+export type CartProduct = Omit<CartItem, 'amount'>;
 
 interface CartContextData {
     cart: CartItem[];
     cartAmount: number;
     total: number;
-    addItemCart: (product: ProductProps) => void;
+    addItemCart: (product: CartProduct) => void;
     removeItemCart: (id: number) => void;
 }
 

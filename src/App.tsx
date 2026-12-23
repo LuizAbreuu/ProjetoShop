@@ -3,6 +3,8 @@ import { Home } from './pages/home/Home';
 import { Carrinho } from './pages/cart/Carrinho';
 import { Details } from './pages/details/index';
 import { NotFound } from './pages/notFound/NotFound';
+import { Login } from './pages/auth/Login';
+import { Register } from './pages/auth/Register';
 
 import { Layout } from "./components/layout/Layout";
 
@@ -21,6 +23,14 @@ const router = createBrowserRouter([
       {
         path: "/product/:id",
         element: <Details />
+      },
+      {
+        path: "/login",
+        element: <Login />
+      },
+      {
+        path: "/register",
+        element: <Register />
       },
       {
         path: "*",

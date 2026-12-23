@@ -6,12 +6,13 @@ import { ErrorMessage } from '../../components/feedback/ErrorMessage'
 import { Loading } from '../../components/feedback/Loading'
 import { useCart } from '../../contexts/useCart'
 import { useFetch } from '../../hooks/useFetch'
-import type { ProductProps } from '../../types/product'
+import type { Page, ProductProps } from '../../types/product'
 import { formatCurrency } from '../../utils/formatCurrency'
 
 export function Home(){
     const { addItemCart } = useCart()
-    const { data: products, loading, retry } = useFetch<ProductProps[]>('/products')
+    const { data, loading, retry } = useFetch<Page<ProductProps>>('/products?size=100')
+    const products = data?.content
 
     if(loading){
         return <Loading />
@@ -44,14 +45,18 @@ export function Home(){
 
                         <div className="flex gap-3 items-center">
                             <strong className="text-zinc-700/90">{formatCurrency(product.price)}</strong>
-                            <button
-                                type="button"
-                                aria-label={`Adicionar ${product.title} ao carrinho`}
-                                className="bg-zinc-900 p-1 rounded cursor-pointer"
-                                onClick={() => handleAddCartItem(product)}
-                            >
-                                <BsCartPlus size={28} color="#fff" aria-hidden="true" />
-                            </button>
+                            {product.stock > 0 ? (
+                                <button
+                                    type="button"
+                                    aria-label={`Adicionar ${product.title} ao carrinho`}
+                                    className="bg-zinc-900 p-1 rounded cursor-pointer"
+                                    onClick={() => handleAddCartItem(product)}
+                                >
+                                    <BsCartPlus size={28} color="#fff" aria-hidden="true" />
+                                </button>
+                            ) : (
+                                <span className="font-medium text-red-700">Esgotado</span>
+                            )}
                         </div>
                     </section>
                 ))}

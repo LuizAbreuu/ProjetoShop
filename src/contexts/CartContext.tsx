@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
-import type { CartItem, ProductProps } from '../types/product';
+import type { CartItem } from '../types/product';
 import { getAmount, getTotal, loadCart, saveCart } from '../utils/cart';
 import { CartContext } from './useCart';
+import type { CartProduct } from './useCart';
 
 interface CartProviderProps {
     children: ReactNode;
@@ -15,15 +16,15 @@ export function CartProvider({ children }: CartProviderProps) {
         saveCart(cart);
     }, [cart]);
 
-    function addItemCart(product: ProductProps) {
+    function addItemCart({ id, title, description, price, cover }: CartProduct) {
         setCart(items => {
-            if (items.some(item => item.id === product.id)) {
+            if (items.some(item => item.id === id)) {
                 return items.map(item =>
-                    item.id === product.id ? { ...item, amount: item.amount + 1 } : item
+                    item.id === id ? { ...item, amount: item.amount + 1 } : item
                 );
             }
 
-            return [...items, { ...product, amount: 1 }];
+            return [...items, { id, title, description, price, cover, amount: 1 }];
         });
     }
 
