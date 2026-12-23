@@ -1,105 +1,51 @@
-import { createContext, useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
-import type { ProductProps } from '../pages/home/Home';
+import type { CartItem, ProductProps } from '../types/product';
+import { getAmount, getTotal, loadCart, saveCart } from '../utils/cart';
+import { CartContext } from './useCart';
 
-interface CartContextData{
-    cart: CartProps[];
-    cartAmount: number;
-    addItemCart: (newItem: ProductProps) => void;
-    removeItemCart: (product: CartProps) => void;
-    total: string;
-}
-
-interface CartProps{
-    id: number;
-    title: string;
-    description: string;
-    price: number;
-    cover: string;
-    amount: number;
-    total: number;
-}
-
-interface CartProviderProps{
+interface CartProviderProps {
     children: ReactNode;
 }
 
-const CartContext = createContext({} as CartContextData)
+export function CartProvider({ children }: CartProviderProps) {
+    const [cart, setCart] = useState<CartItem[]>(loadCart);
 
-function CartProvider({ children }: CartProviderProps){
+    useEffect(() => {
+        saveCart(cart);
+    }, [cart]);
 
-    const [cart, setCart] = useState<CartProps[]>([])
-    const [total, setTotal] = useState("")
+    function addItemCart(product: ProductProps) {
+        setCart(items => {
+            if (items.some(item => item.id === product.id)) {
+                return items.map(item =>
+                    item.id === product.id ? { ...item, amount: item.amount + 1 } : item
+                );
+            }
 
-    function addItemCart(newItem: ProductProps){
-        const itemIndex = cart.findIndex(item => item.id === newItem.id)
-
-        if(itemIndex !== -1){
-             const cartList = cart.map((item, index) => 
-                 index === itemIndex ? 
-             { ...item, amount: item.amount + 1, 
-                 total: (item.amount + 1) * item.price } 
-                 : item
-             );
-
-           setCart(cartList)
-           totalResultCart(cartList)
-           return;
-        }
-                
-        const data = {
-                ...newItem,
-                amount: 1,
-                total: newItem.price
-        }
-
-        setCart(products => [...products, data])
-        totalResultCart([...cart, data])
+            return [...items, { ...product, amount: 1 }];
+        });
     }
 
-    function removeItemCart(product: CartProps){
-        const indexItem = cart.findIndex(item => item.id === product.id)
-
-        if(cart[indexItem]?.amount > 1){
-            
-             const cartList = cart.map((item, index) => 
-                 index === indexItem ? 
-             { ...item, amount: item.amount - 1, total: (item.amount - 1) * item.price } : item
-            );
-            setCart(cartList)
-            totalResultCart(cartList)
-            return;
-        }
-
-        const removeItem = cart.filter(item => item.id !== product.id)
-        setCart(removeItem)
-        totalResultCart(removeItem)
+    function removeItemCart(id: number) {
+        setCart(items =>
+            items
+                .map(item => (item.id === id ? { ...item, amount: item.amount - 1 } : item))
+                .filter(item => item.amount > 0)
+        );
     }
 
-    function totalResultCart(items: CartProps[]){
-        const myCart = items;
-        const result = myCart.reduce((acc, obj) => { return acc + obj.total}, 0)
-        const format = result.toLocaleString('pt-BR', {
-            style: 'currency',
-            currency: 'BRL'
-        })
-        setTotal(format)
-    }
-
-    return(
-        <CartContext.Provider 
-        value={{ 
-            cart,
-            cartAmount: cart.length,
-            addItemCart,
-            removeItemCart,
-            total
-        }}>
+    return (
+        <CartContext.Provider
+            value={{
+                cart,
+                cartAmount: getAmount(cart),
+                total: getTotal(cart),
+                addItemCart,
+                removeItemCart
+            }}
+        >
             {children}
         </CartContext.Provider>
-    )
+    );
 }
-
-export { CartContext }
-export default CartProvider;
-

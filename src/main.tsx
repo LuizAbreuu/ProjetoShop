@@ -5,14 +5,21 @@ import { router } from './App.tsx'
 import { RouterProvider } from 'react-router-dom';
 
 import { Toaster } from 'react-hot-toast';
-import CartProvider from './contexts/CartContext.tsx';
+import { CartProvider } from './contexts/CartContext.tsx';
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <CartProvider>
-      <Toaster 
+      <Toaster
         position="top-center"
         reverseOrder={false}
+        toastOptions={{
+          style: {
+            borderRadius: '10px',
+            background: '#333',
+            color: '#fff',
+          },
+        }}
       />
       <RouterProvider router={router} />
     </CartProvider>
