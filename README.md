@@ -2,7 +2,7 @@
 
 Este é um projeto front-end de um e-commerce desenvolvido com **React.js**, **TypeScript**, e **Vite**. A aplicação simula uma loja onde os usuários podem visualizar uma lista de produtos, ver os detalhes de um produto específico e adicionar itens a um carrinho de compras, com o valor global sendo atualizado dinamicamente.
 
-A aplicação consome uma API simulada (mock) utilizando o `json-server`.
+Os produtos e o login vêm da API da LuizShop, feita em Java com Spring Boot e PostgreSQL e mantida em um repositório próprio.
 
 ---
 
@@ -16,7 +16,7 @@ A aplicação consome uma API simulada (mock) utilizando o `json-server`.
 - **React Hot Toast**: Biblioteca para exibir notificações (toasts) agradáveis para o usuário.
 - **React Icons**: Utilização fácil de ícones vetoriais.
 - **Axios**: Cliente HTTP para realizar requisições à API.
-- **json-server**: Ferramenta para criar uma Fake REST API de testes.
+- **Vitest e Testing Library**: Testes automatizados.
 
 ---
 
@@ -30,13 +30,14 @@ Abaixo segue a divisão dos principais diretórios inseridos em `src/`:
   - `home/`: Página principal que lista os produtos em alta.
   - `details/`: Página de detalhes de um produto específico.
   - `cart/`: Página de visualização dos itens adicionados ao carrinho.
-- **services/**: Configurações e conexões relacionadas com APIs externas. (Onde fica a configuração base do Axios instanciando a `api`).
+  - `auth/`: Cadastro e login.
+- **services/**: Configurações e conexões relacionadas com APIs externas. Aqui ficam a instância do Axios (`api.ts`), que renova a sessão quando o acesso expira, e o estado da sessão (`session.ts`).
 
 ---
 
 ## 🚀 Como Rodar o Projeto
 
-Para rodar este projeto em sua máquina localmente, é necessário executar e manter dois terminais abertos: um para a inicialização da Fake API e outro para o projeto React Front-end.
+Para rodar este projeto em sua máquina localmente, é necessário executar e manter dois terminais abertos: um para a API e outro para o projeto React Front-end.
 
 ### Passo 1: Instale as dependências
 Abra seu terminal na raiz do projeto e execute:
@@ -44,12 +45,10 @@ Abra seu terminal na raiz do projeto e execute:
 npm install
 ```
 
-### Passo 2: Rodar a API Fake (json-server)
-Você precisará iniciar o servidor mock baseado no arquivo `db.json`. No terminal, rode o seguinte comando:
-```bash
-npm run api
-```
-_A API fica disponível em `http://localhost:3000`. Crie um arquivo `.env` na raiz com `VITE_API_URL=http://localhost:3000`._
+### Passo 2: Rodar a API
+Siga o README do repositório da API, que deve ficar disponível em `http://localhost:8080`.
+
+_O Vite encaminha `/api` para esse endereço. Para usar outro, crie um arquivo `.env` na raiz com `API_PROXY_TARGET=http://localhost:PORTA`._
 
 ### Passo 3: Rodar o Front-end
 Abra uma nova aba/janela no terminal e inicie a aplicação Vite:
@@ -65,6 +64,14 @@ npm test
 npm run lint
 npm run build
 ```
+
+### Docker
+O nginx serve o site e encaminha `/api` para o endereço em `API_URL`:
+```bash
+docker build -t luizshop .
+docker run -p 8081:80 -e API_URL=http://host.docker.internal:8080 luizshop
+```
+_No Linux, acrescente `--add-host=host.docker.internal:host-gateway`._
 
 ---
 

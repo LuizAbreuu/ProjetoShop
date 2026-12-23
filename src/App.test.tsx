@@ -9,7 +9,8 @@ import { router } from './App';
 import { CartProvider } from './contexts/CartContext';
 import { api } from './services/api';
 
-const product = { id: 1, title: 'Teclado', description: 'Mecânico', price: 199.99, cover: '/teclado.jpg' };
+const product = { id: 1, title: 'Teclado', description: 'Mecânico', price: 199.99, cover: '/teclado.jpg', stock: 5 };
+const page = { content: [product], page: 0, size: 100, totalElements: 1, totalPages: 1 };
 
 function notFoundError() {
     const config = { headers: new AxiosHeaders() };
@@ -34,7 +35,7 @@ describe('LuizShop', () => {
     });
 
     it('adiciona, soma e remove unidades do carrinho', async () => {
-        get.mockResolvedValue({ data: [product] });
+        get.mockResolvedValue({ data: page });
         const user = userEvent.setup();
         await renderApp('/');
 
@@ -55,7 +56,7 @@ describe('LuizShop', () => {
     });
 
     it('mantém o carrinho depois de recarregar a página', async () => {
-        get.mockResolvedValue({ data: [product] });
+        get.mockResolvedValue({ data: page });
         const user = userEvent.setup();
         const { unmount } = await renderApp('/');
         await user.click(await screen.findByRole('button', { name: 'Adicionar Teclado ao carrinho' }));
@@ -68,7 +69,7 @@ describe('LuizShop', () => {
     });
 
     it('permite tentar de novo quando a API falha', async () => {
-        get.mockRejectedValueOnce(new Error('offline')).mockResolvedValue({ data: [product] });
+        get.mockRejectedValueOnce(new Error('offline')).mockResolvedValue({ data: page });
         const user = userEvent.setup();
         await renderApp('/');
 
@@ -76,6 +77,14 @@ describe('LuizShop', () => {
         await user.click(screen.getByRole('button', { name: 'Tentar novamente' }));
 
         expect(await screen.findByText('Teclado')).toBeInTheDocument();
+    });
+
+    it('não deixa comprar produto esgotado', async () => {
+        get.mockResolvedValue({ data: { ...page, content: [{ ...product, stock: 0 }] } });
+        await renderApp('/');
+
+        expect(await screen.findByText('Esgotado')).toBeInTheDocument();
+        expect(screen.queryByRole('button', { name: 'Adicionar Teclado ao carrinho' })).not.toBeInTheDocument();
     });
 
     it('avisa quando o produto não existe', async () => {

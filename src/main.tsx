@@ -6,6 +6,9 @@ import { RouterProvider } from 'react-router-dom';
 
 import { Toaster } from 'react-hot-toast';
 import { CartProvider } from './contexts/CartContext.tsx';
+import { restoreSession } from './services/auth.ts';
+
+restoreSession();
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

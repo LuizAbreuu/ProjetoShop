@@ -50,14 +50,18 @@ export function Details() {
                     <p className="my-4 whitespace-pre-line">{product.description}</p>
                     <div className="flex items-center gap-3">
                         <strong className="text-zinc-700/90 text-xl">{formatCurrency(product.price)}</strong>
-                        <button
-                            type="button"
-                            aria-label={`Adicionar ${product.title} ao carrinho`}
-                            className="bg-zinc-900 p-1 rounded cursor-pointer"
-                            onClick={() => handleAddItem(product)}
-                        >
-                            <BsCartPlus size={28} color="#fff" aria-hidden="true" />
-                        </button>
+                        {product.stock > 0 ? (
+                            <button
+                                type="button"
+                                aria-label={`Adicionar ${product.title} ao carrinho`}
+                                className="bg-zinc-900 p-1 rounded cursor-pointer"
+                                onClick={() => handleAddItem(product)}
+                            >
+                                <BsCartPlus size={28} color="#fff" aria-hidden="true" />
+                            </button>
+                        ) : (
+                            <span className="font-medium text-red-700">Esgotado</span>
+                        )}
                     </div>
                 </div>
             </div>

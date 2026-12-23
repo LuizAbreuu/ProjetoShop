@@ -5,12 +5,12 @@ COPY package*.json ./
 RUN npm ci
 
 COPY . .
-ARG VITE_API_URL=http://localhost:3000
-ENV VITE_API_URL=${VITE_API_URL}
-
 RUN npm run build
 
 FROM nginx:1.27-alpine
+# Endereço da API, sem barra no final. Definido ao iniciar o container.
+ENV API_URL=http://host.docker.internal:8080
+COPY nginx.conf.template /etc/nginx/templates/default.conf.template
 COPY --from=builder /app/dist /usr/share/nginx/html
 
 EXPOSE 80
