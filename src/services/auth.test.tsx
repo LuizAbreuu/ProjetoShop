@@ -1,55 +1,16 @@
-import { act, render, screen, waitFor } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { AxiosError } from 'axios';
-import type { AxiosResponse, InternalAxiosRequestConfig } from 'axios';
 import { RouterProvider } from 'react-router-dom';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { router } from '../App';
 import { CartProvider } from '../contexts/CartContext';
+import { emptyPage, session, setupFakeServer, user } from '../test/fakeServer';
+import type { Reply } from '../test/fakeServer';
 import { api, refreshSession } from './api';
 import { logout } from './auth';
-import { SESSION_STORAGE_KEY, endSession, getAccessToken, getSession, startSession } from './session';
+import { SESSION_STORAGE_KEY, getAccessToken, getSession, startSession } from './session';
 
-interface Reply {
-    status: number;
-    data?: unknown;
-    headers?: Record<string, string>;
-}
-
-const user = { id: 7, name: 'Ana', email: 'ana@example.com' };
-const session = (accessToken: string) => ({ accessToken, tokenType: 'Bearer', expiresIn: 900, user });
-const emptyPage = { content: [], page: 0, size: 100, totalElements: 0, totalPages: 0 };
-
-// Substitui só a rede: os interceptors do Axios rodam de verdade.
-const server = vi.fn<(route: string, token: string | null, body: unknown) => Reply | Promise<Reply>>();
-const originalAdapter = api.defaults.adapter;
-
-async function adapter(config: InternalAxiosRequestConfig): Promise<AxiosResponse> {
-    const authorization = config.headers.get('Authorization') as string | null | undefined;
-    const token = authorization?.replace('Bearer ', '') ?? null;
-    const body = config.data ? JSON.parse(config.data) : undefined;
-    const reply = await server(`${config.method} ${config.url}`, token, body);
-    const response = { statusText: '', headers: {}, data: undefined, ...reply, config };
-
-    if (reply.status >= 400) {
-        throw new AxiosError('Erro', undefined, config, undefined, response);
-    }
-    return response;
-}
-
-function callsTo(route: string) {
-    return server.mock.calls.filter(([called]) => called === route);
-}
-
-beforeEach(() => {
-    server.mockReset();
-    api.defaults.adapter = adapter;
-});
-
-afterEach(() => {
-    api.defaults.adapter = originalAdapter;
-    act(() => endSession());
-});
+const { server, callsTo } = setupFakeServer();
 
 describe('renovação da sessão', () => {
     it('renova uma única vez para requisições simultâneas e repete todas', async () => {

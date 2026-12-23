@@ -9,6 +9,7 @@ interface CartContextData {
     total: number;
     addItemCart: (product: CartProduct) => void;
     removeItemCart: (id: number) => void;
+    clearCart: () => void;
 }
 
 export const CartContext = createContext<CartContextData | null>(null);

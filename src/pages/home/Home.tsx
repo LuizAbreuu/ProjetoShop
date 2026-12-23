@@ -1,16 +1,15 @@
 import { BsCartPlus } from 'react-icons/bs'
-import toast from 'react-hot-toast'
 import { Link } from 'react-router-dom'
 
 import { ErrorMessage } from '../../components/feedback/ErrorMessage'
 import { Loading } from '../../components/feedback/Loading'
-import { useCart } from '../../contexts/useCart'
+import { useAddToCart } from '../../hooks/useAddToCart'
 import { useFetch } from '../../hooks/useFetch'
 import type { Page, ProductProps } from '../../types/product'
 import { formatCurrency } from '../../utils/formatCurrency'
 
 export function Home(){
-    const { addItemCart } = useCart()
+    const addToCart = useAddToCart()
     const { data, loading, retry } = useFetch<Page<ProductProps>>('/products?size=100')
     const products = data?.content
 
@@ -20,11 +19,6 @@ export function Home(){
 
     if(!products){
         return <ErrorMessage message="Não foi possível carregar os produtos." onRetry={retry} />
-    }
-
-    function handleAddCartItem(product: ProductProps){
-        addItemCart(product)
-        toast.success("Produto adicionado ao carrinho!")
     }
 
     return (
@@ -50,7 +44,7 @@ export function Home(){
                                     type="button"
                                     aria-label={`Adicionar ${product.title} ao carrinho`}
                                     className="bg-zinc-900 p-1 rounded cursor-pointer"
-                                    onClick={() => handleAddCartItem(product)}
+                                    onClick={() => addToCart(product)}
                                 >
                                     <BsCartPlus size={28} color="#fff" aria-hidden="true" />
                                 </button>

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import type { FormEvent, InputHTMLAttributes, ReactNode } from 'react';
-import { Navigate } from 'react-router-dom';
+import { Navigate, useLocation } from 'react-router-dom';
 
 import { Loading } from '../../components/feedback/Loading';
 import { useSession } from '../../hooks/useSession';
@@ -22,6 +22,7 @@ interface AuthFormProps {
 
 export function AuthForm({ title, submitLabel, fields, onSubmit, children }: AuthFormProps) {
     const { status } = useSession();
+    const location = useLocation();
     const [errors, setErrors] = useState<FormErrors>();
     const [submitting, setSubmitting] = useState(false);
 
@@ -29,9 +30,9 @@ export function AuthForm({ title, submitLabel, fields, onSubmit, children }: Aut
         return <Loading />
     }
 
-    // Também é o que leva o usuário para a loja depois de entrar.
+    // Também é o que leva o usuário de volta para onde estava depois de entrar.
     if (status === 'authenticated') {
-        return <Navigate to="/" replace />
+        return <Navigate to={location.state?.from ?? '/'} replace />
     }
 
     async function handleSubmit(event: FormEvent<HTMLFormElement>) {

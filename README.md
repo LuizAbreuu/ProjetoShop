@@ -2,7 +2,7 @@
 
 Este é um projeto front-end de um e-commerce desenvolvido com **React.js**, **TypeScript**, e **Vite**. A aplicação simula uma loja onde os usuários podem visualizar uma lista de produtos, ver os detalhes de um produto específico e adicionar itens a um carrinho de compras, com o valor global sendo atualizado dinamicamente.
 
-Os produtos e o login vêm da API da LuizShop, feita em Java com Spring Boot e PostgreSQL e mantida em um repositório próprio.
+Os produtos, o login e os pedidos vêm da API da LuizShop, feita em Java com Spring Boot e PostgreSQL e mantida em um repositório próprio.
 
 ---
 
@@ -31,6 +31,7 @@ Abaixo segue a divisão dos principais diretórios inseridos em `src/`:
   - `details/`: Página de detalhes de um produto específico.
   - `cart/`: Página de visualização dos itens adicionados ao carrinho.
   - `auth/`: Cadastro e login.
+  - `orders/`: Lista de pedidos, detalhes e retorno do pagamento.
 - **services/**: Configurações e conexões relacionadas com APIs externas. Aqui ficam a instância do Axios (`api.ts`), que renova a sessão quando o acesso expira, e o estado da sessão (`session.ts`).
 
 ---
