@@ -1,83 +1,108 @@
-# Projeto Shop (E-commerce Simples)
+# LuizShop
 
-Este é um projeto front-end de um e-commerce desenvolvido com **React.js**, **TypeScript**, e **Vite**. A aplicação simula uma loja onde os usuários podem visualizar uma lista de produtos, ver os detalhes de um produto específico e adicionar itens a um carrinho de compras, com o valor global sendo atualizado dinamicamente.
+[![CI Frontend](https://github.com/LuizAbreuu/ProjetoShop/actions/workflows/ci.yml/badge.svg)](https://github.com/LuizAbreuu/ProjetoShop/actions/workflows/ci.yml)
 
-Os produtos, o login e os pedidos vêm da API da LuizShop, feita em Java com Spring Boot e PostgreSQL e mantida em um repositório próprio.
+Loja virtual full stack, com catálogo, carrinho, conta de usuário, pedidos e pagamento pelo Stripe em modo de teste.
 
----
+**[Abrir a loja](https://projeto-shop.vercel.app)** · [Repositório da API](https://github.com/LuizAbreuu/ProjetoShopApi) · [Documentação da API (Swagger)](https://luizshop-api.onrender.com/swagger-ui.html)
 
-## 🛠️ Tecnologias e Bibliotecas Utilizadas
+![Compra na LuizShop, da vitrine até o pedido pago](docs/compra.gif)
 
-- **React.js (v19)**: Biblioteca principal para construção das interfaces.
-- **TypeScript**: Adiciona tipagem estática e segurança ao código.
-- **Vite**: Ferramenta de build super-rápida e ambiente de desenvolvimento.
-- **Tailwind CSS**: Framework CSS utility-first para estilização rápida e responsiva.
-- **React Router Dom**: Gerenciamento de rotas e navegação entre a Home, Detalhes e Carrinho.
-- **React Hot Toast**: Biblioteca para exibir notificações (toasts) agradáveis para o usuário.
-- **React Icons**: Utilização fácil de ícones vetoriais.
-- **Axios**: Cliente HTTP para realizar requisições à API.
-- **Vitest e Testing Library**: Testes automatizados.
+_Gravação feita com a conta e o pagamento simulados. A página do Stripe não aparece._
 
----
+## Teste você mesmo
 
-## 📂 Estrutura do Projeto
+1. Abra a [loja](https://projeto-shop.vercel.app) e coloque um produto no carrinho.
+2. Crie uma conta. O e-mail pode ser fictício, porque não há confirmação. Não use uma senha que você já usa em outro lugar.
+3. Pague com o cartão de teste do Stripe: `4242 4242 4242 4242`, qualquer validade futura e qualquer CVC. Nenhum valor é cobrado.
+4. O pedido passa para **Pago** alguns segundos depois.
 
-Abaixo segue a divisão dos principais diretórios inseridos em `src/`:
+> A API usa um plano gratuito e dorme depois de 15 minutos sem acessos. O primeiro acesso pode levar cerca de um minuto, e a loja avisa enquanto espera.
 
-- **components/**: Componentes reutilizáveis da aplicação (Ex: `Header`, `Footer`, `Layout`).
-- **contexts/**: Gerenciamento de estados globais utilizando a Context API. Nele encontra-se o `CartContext.tsx` que gerencia toda a lógica do carrinho (adição, remoção e cálculo de totais).
-- **pages/**: Representam as páginas/rotas da nossa aplicação.
-  - `home/`: Página principal que lista os produtos em alta.
-  - `details/`: Página de detalhes de um produto específico.
-  - `cart/`: Página de visualização dos itens adicionados ao carrinho.
-  - `auth/`: Cadastro e login.
-  - `orders/`: Lista de pedidos, detalhes e retorno do pagamento.
-- **services/**: Configurações e conexões relacionadas com APIs externas. Aqui ficam a instância do Axios (`api.ts`), que renova a sessão quando o acesso expira, e o estado da sessão (`session.ts`).
+## Arquitetura
 
----
-
-## 🚀 Como Rodar o Projeto
-
-Para rodar este projeto em sua máquina localmente, é necessário executar e manter dois terminais abertos: um para a API e outro para o projeto React Front-end.
-
-### Passo 1: Instale as dependências
-Abra seu terminal na raiz do projeto e execute:
-```bash
-npm install
+```mermaid
+flowchart LR
+    N[Navegador] --> V["Vercel<br>React"]
+    V -- "/api/*" --> R["Render<br>Spring Boot"]
+    R --> B[("Neon<br>PostgreSQL")]
+    N -- pagamento --> S["Stripe<br>modo de teste"]
+    S -- webhook assinado --> R
 ```
 
-### Passo 2: Rodar a API
-Siga o README do repositório da API, que deve ficar disponível em `http://localhost:8080`.
+O site e a API ficam em repositórios separados, mas o navegador vê uma única origem: a Vercel encaminha `/api` para o Render.
 
-_O Vite encaminha `/api` para esse endereço. Para usar outro, crie um arquivo `.env` na raiz com `API_PROXY_TARGET=http://localhost:PORTA`._
+## Decisões técnicas
 
-### Passo 3: Rodar o Front-end
-Abra uma nova aba/janela no terminal e inicie a aplicação Vite:
+| Decisão | Motivo |
+| --- | --- |
+| Site e API na mesma origem | Dispensa CORS e permite que o cookie da sessão seja `SameSite=Strict`. |
+| Access token só em memória, refresh token em cookie `HttpOnly` | Nenhum token fica no `localStorage`, onde qualquer script da página poderia ler. |
+| Uma única renovação de sessão por vez | O refresh token vale para um só uso, então as requisições simultâneas compartilham a renovação. |
+| O site envia só produtos e quantidades | Preço e total são calculados na API. Alterar valores no navegador não muda a cobrança. |
+| Voltar do Stripe não confirma o pagamento | Só o webhook assinado marca o pedido como pago. A página consulta a API até a confirmação chegar. |
+| Chave de idempotência ao criar o pedido | Se a resposta se perder, tentar de novo devolve o mesmo pedido, sem duplicar. |
+| Espera pelo servidor que está iniciando | As consultas são repetidas sozinhas, sem mostrar um erro ao visitante. |
+
+As decisões do servidor, como reserva de estoque e rotação de tokens, estão no [README da API](https://github.com/LuizAbreuu/ProjetoShopApi#decisões-técnicas).
+
+## Tecnologias
+
+- **Site:** React 19, TypeScript, Vite, Tailwind CSS, React Router e Axios.
+- **Testes:** Vitest, Testing Library e Playwright.
+- **API:** Java 21, Spring Boot 4, PostgreSQL, Flyway e Stripe.
+- **Entrega:** GitHub Actions, Docker, Vercel, Render e Neon.
+
+## Como rodar
+
+Requisitos: Node.js 22 e a [API](https://github.com/LuizAbreuu/ProjetoShopApi#como-rodar) em execução em `http://localhost:8080`.
+
 ```bash
+npm install
 npm run dev
 ```
 
-Abra em seu navegador o link fornecido pelo Vite (Geralmente `http://localhost:5173`) e teste a aplicação!
+O site abre em `http://localhost:5173`, e o Vite encaminha `/api` para a API. Para usar outro endereço, crie um arquivo `.env` com `API_PROXY_TARGET=http://localhost:PORTA`.
 
-### Testes e qualidade
+### Testes
+
 ```bash
-npm test
+npm test                          # componentes e serviços
+npx playwright install chromium   # só na primeira vez
+npm run test:e2e                  # compra completa no navegador
 npm run lint
-npm run build
 ```
 
+O teste de compra abre a versão de produção do site e vai da vitrine ao pedido pago. Ele simula a API e o Stripe, então não precisa de nenhum serviço em execução.
+
 ### Docker
+
 O nginx serve o site e encaminha `/api` para o endereço em `API_URL`:
+
 ```bash
 docker build -t luizshop .
 docker run -p 8081:80 -e API_URL=http://host.docker.internal:8080 luizshop
 ```
-_No Linux, acrescente `--add-host=host.docker.internal:host-gateway`._
+
+No Linux, acrescente `--add-host=host.docker.internal:host-gateway`.
 
 ### Publicação
-O passo a passo para publicar na Vercel, no Render e no Neon está em [docs/publicacao.md](docs/publicacao.md).
 
----
+O passo a passo para a Vercel, o Render e o Neon está em [docs/publicacao.md](docs/publicacao.md).
+
+## Estrutura
+
+```
+src
+├── components   # cabeçalho, rodapé, layout e avisos
+├── contexts     # carrinho
+├── hooks        # busca de dados, sessão e carrinho
+├── pages        # vitrine, produto, carrinho, conta e pedidos
+├── services     # acesso à API, sessão, pedidos e espera pelo servidor
+├── types        # tipos dos dados da API
+└── utils        # formatação, erros e regras do carrinho
+e2e              # teste de compra com Playwright
+```
 
  <!-- ## 🔍 Análise de Boas Práticas e Pontos de Melhoria
 
