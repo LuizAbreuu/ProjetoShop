@@ -32,9 +32,39 @@ jobs:
       - name: Executar build
         run: npm run build
 
+  e2e:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout do código
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Instalar dependências
+        run: npm ci
+
+      - name: Instalar o navegador
+        run: npx playwright install --with-deps --only-shell chromium
+
+      - name: Executar o teste de compra
+        run: npm run test:e2e
+
+      - name: Guardar o relatório da falha
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: playwright-report
+          retention-days: 7
+
   docker:
     runs-on: ubuntu-latest
-    needs: quality
+    needs: [quality, e2e]
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
 
     permissions:
