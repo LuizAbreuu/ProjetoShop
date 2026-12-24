@@ -103,32 +103,3 @@ src
 └── utils        # formatação, erros e regras do carrinho
 e2e              # teste de compra com Playwright
 ```
-
- <!-- ## 🔍 Análise de Boas Práticas e Pontos de Melhoria
-
-Abaixo estão as observações feitas através da análise da atual estrutura de código. O projeto em si está muito bem organizado, apresentando componentização clara, uso coerente nos Hooks do React e boa gestão de estado global com a Context API. Porém, existem alguns pontos que podem ser ajustados com o tempo:
-
-### 1. Quebra da Imutabilidade de Estado (`CartContext.tsx`)
-**O que acontece:** Nos métodos `addItemCart` e `removeItemCart`, uma vez que os itens do carrinho são encontrados, o estado do item é diretamente modificado através de chaves do array original (Ex: `let cartList = cart; cartList[itemIndex].amount = ...; setCart(cartList)`).
-**Por que melhorar:** No React, o estado deve ser tratado como completamente _imutável_. Ao referenciar o array via `let cartList = cart`, qualquer modificação em `cartList` será aplicada diretamente na referência de estado principal sem avisar o React.
-**Como melhorar:** Use o método `.map()` já que ele retorna um novo array ou crie um clone explícito `let cartList = [...cart]`. O código antigo que está hoje comentado em formato `.map` seria a solução mais encorajada e segura para re-renderizar adequadamente.
-
-### 2. Duplicação Lógica das Notificações (Toasts)
-**O que acontece:** O código e a customização dos alertas de "Produto adicionado ao carrinho!" usando o `toast` se repete quase que idêntico tanto no arquivo `Home.tsx` quanto no `index.tsx` de Details.
-**Por que melhorar:** A necessidade de manutenção se torna custosa. Se desejar alterar o visual ou mensagem deste alerta de adição de produto, precisará alterar em vários arquivos.
-**Como melhorar:** Envie o disparo padrão do alerta de adição diretamente para centralizar o `toast.success` debaixo da função `addItemCart` dentro do próprio **arquivo de Contexto** (`CartContext.tsx`). Dessa forma sempre que um item for adicionado em qualquer lugar do app, a notificação sairá por lá.
-
-### 3. Acoplamento Lógico do Total a Strings e Interface (`CartContext.tsx`)
-**O que acontece:** O valor numérico e primitivo do total que é somado está sendo convertido para String com máscara monetária (`toLocaleString('pt-BR')`) antes de ser injetado para uso global nos demais componentes. 
-**Como melhorar:** O estado guardado pelo Contexto seria melhor definido com o valor total simplesmente numérico (apenas as contas e lógica). E, na ponta (no visual de `Home.tsx`, `Cart.tsx`), o componente ficaria responsável pela formatação para a moeda local. Isso previne que a exibição de String engesse a possível utilização deste total futuramente no Backend onde precisaria obrigatoriamente estar com tipo *Number*.
-
-### 4. Scripts e Configurações Facilitadoras
-**O que acontece:** Há um comentário no arquivo `services/api.ts` instruindo como rodar a base mock `// json-server --watch db.json`.
-**Como melhorar:** Transforme este comando em um `script` automatizado diretamente no `package.json` de sua aplicação. Por exemplo: `"backend": "json-server --watch db.json -p 3000"`. Assim o desenvolvedor apenas precisará rodar `npm run backend`.
-
-### 5. Tipagem da Variável de Ambiente (`.env`)
-**O que acontece:** É acessado livremente o `import.meta.env.VITE_API_URL` dentro da instância da `api`.
-**Como melhorar:** É uma boa prática do TypeScript em projetos em Vite adicionar em um arquivo `.d.ts` o módulo de augmentation apontando as variáveis ambientes contidas (`interface ImportMetaEnv`).
-
-### 6. Loading global e Error Handlings genéricos
-**Como melhorar:** Existem chamadas para carregamentos simples `<div>Carregando...</div>` nas páginas. Criar um componente de `<Spinner />` padronizado seria ideal. E, ao tratar os `catch(error)`, checar o tipo de retorno HTTP (como 500, 404, etc) forneceria um erro mais detalhado do que a atual mensagem de fallback. -->
